@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Alamedas de Santa Ana — Inicio</title>
+  <style>
+    :root{--c1:#004080;--c2:#0a6;}
+    body{font-family:system-ui,Segoe UI,Arial;margin:0;background:#fafafa;color:#222}
+    header{background:var(--c1);color:#fff;padding:16px 24px}
+    header h1{margin:0;font-size:1.4rem}
+    nav{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap}
+    nav a{color:#fff;background:rgba(255,255,255,.15);padding:8px 12px;border-radius:8px;text-decoration:none}
+    nav a:hover{background:rgba(255,255,255,.28)}
+    main{max-width:900px;margin:24px auto;padding:0 16px}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:16px}
+    .card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:16px}
+    .card h3{margin:0 0 8px;color:var(--c1)}
+    .muted{color:#666}
+    footer{margin:32px 0 16px;text-align:center;color:#777;font-size:.9rem}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Alamedas de Santa Ana</h1>
+    <nav>
+      <a href="noticias.html">📰 Noticias</a>
+      <a href="calendario.html">📅 Calendario</a>
+      <a href="consulta.html">💳 Consulta de cuota</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Bienvenido</h2>
+    <p class="muted">Sistema en HTML5 + SQLite (sql.js) servido por IIS.</p>
+
+    <div class="cards">
+      <div class="card">
+        <h3>📰 Noticias</h3>
+        <p>Entérate de los avisos más recientes del residencial.</p>
+        <p><a href="noticias.html">Abrir noticias →</a></p>
+      </div>
+      <div class="card">
+        <h3>📅 Calendario</h3>
+        <p>Revisa las actividades programadas del mes.</p>
+        <p><a href="calendario.html">Ver calendario →</a></p>
+      </div>
+      <div class="card">
+        <h3>💳 Consulta de cuota</h3>
+        <p>Verifica si tu cuota está al día o pendiente.</p>
+        <p><a href="consulta.html">Hacer consulta →</a></p>
+      </div>
+    </div>
+  </main>
+
+  <footer>© 2025 Alamedas de Santa Ana</footer>
+</body>
+</html>

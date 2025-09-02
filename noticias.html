@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+  <header style="background:#004080;color:#fff;padding:16px 24px">
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <h1 style="margin:0;font-size:1.2rem">Alamedas de Santa Ana</h1>
+    <nav style="display:flex;gap:10px;flex-wrap:wrap">
+      <a href="index.html" style="color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.15)">Inicio</a>
+      <a href="noticias.html" style="color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.15)">Noticias</a>
+      <a href="calendario.html" style="color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.15)">Calendario</a>
+      <a href="consulta.html" style="color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.15)">Consulta</a>
+    </nav>
+  </div>
+</header>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Noticias - Residencial</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Arial;padding:24px;max-width:900px;margin:auto}
+    h1{margin:0 0 12px}
+    .muted{color:#666}
+    ul{padding-left:18px}
+  </style>
+</head>
+<body>
+  <h1>Noticias recientes</h1>
+  <p class="muted">Fuente: SQLite en el navegador con sql.js</p>
+  <ul id="lista-noticias"><li class="muted">Cargando…</li></ul>
+
+  <script src="lib/sqljs/sql-wasm.js"></script>
+  <script>
+  (async () => {
+    try {
+      const SQL = await initSqlJs({ locateFile: f => `lib/sqljs/${f}` });
+      const resp = await fetch('db/residencial.db');
+      if (!resp.ok) throw new Error('No se pudo descargar db/residencial.db');
+      const db = new SQL.Database(new Uint8Array(await resp.arrayBuffer()));
+
+      const rs = db.exec(`
+        SELECT Fecha, Noticia
+        FROM Noticias
+        ORDER BY date(Fecha) DESC
+        LIMIT 3
+      `);
+
+      const ul = document.getElementById('lista-noticias');
+      ul.innerHTML = '';
+      if (!rs.length) { ul.innerHTML = '<li class="muted">Sin noticias.</li>'; return; }
+
+      rs[0].values.forEach(([fecha, noticia]) => {
+        const li = document.createElement('li');
+        li.textContent = `${fecha} — ${noticia}`;
+        ul.appendChild(li);
+      });
+    } catch (err) {
+      console.error(err);
+      document.getElementById('lista-noticias').innerHTML =
+        '<li style="color:#b00">Error cargando noticias. Revisa rutas y MIME Types.</li>';
+    }
+  })();
+  </script>
+</body>
+</html>

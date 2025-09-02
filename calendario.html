@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+  <header style="background:#004080;color:#fff;padding:16px 24px">
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <h1 style="margin:0;font-size:1.2rem">Alamedas de Santa Ana</h1>
+    <nav style="display:flex;gap:10px;flex-wrap:wrap">
+      <a href="index.html" style="color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.15)">Inicio</a>
+      <a href="noticias.html" style="color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.15)">Noticias</a>
+      <a href="calendario.html" style="color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.15)">Calendario</a>
+      <a href="consulta.html" style="color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.15)">Consulta</a>
+    </nav>
+  </div>
+</header>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calendario - Residencial</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Arial;padding:24px;max-width:900px;margin:auto}
+    h1{margin:0 0 12px;color:#004080}
+    table{border-collapse:collapse;width:100%;margin-top:12px}
+    th,td{border:1px solid #ccc;padding:8px;text-align:left}
+    th{background:#f0f0f0}
+    .muted{color:#666}
+  </style>
+</head>
+<body>
+  <h1>Calendario de actividades</h1>
+  <p class="muted">Fuente: SQLite en el navegador con sql.js</p>
+  <table>
+    <thead>
+      <tr><th>Fecha</th><th>Título</th><th>Descripción</th></tr>
+    </thead>
+    <tbody id="cal-body">
+      <tr><td colspan="3" class="muted">Cargando…</td></tr>
+    </tbody>
+  </table>
+
+  <script src="lib/sqljs/sql-wasm.js"></script>
+  <script>
+  (async () => {
+    try {
+      const SQL = await initSqlJs({ locateFile: f => `lib/sqljs/${f}` });
+      const resp = await fetch('db/residencial.db');
+      if (!resp.ok) throw new Error('No se pudo abrir la base de datos');
+      const db = new SQL.Database(new Uint8Array(await resp.arrayBuffer()));
+
+      const rs = db.exec(`
+        SELECT Fecha, Titulo, Descripcion
+        FROM Calendario
+        ORDER BY date(Fecha) ASC
+      `);
+
+      const tbody = document.getElementById('cal-body');
+      tbody.innerHTML = '';
+
+      if (!rs.length) {
+        tbody.innerHTML = '<tr><td colspan="3" class="muted">Sin actividades programadas.</td></tr>';
+        return;
+      }
+
+      rs[0].values.forEach(([fecha, titulo, desc]) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${fecha}</td><td>${titulo}</td><td>${desc || ''}</td>`;
+        tbody.appendChild(tr);
+      });
+
+    } catch (err) {
+      console.error(err);
+      document.getElementById('cal-body').innerHTML =
+        '<tr><td colspan="3" style="color:#b00">Error cargando calendario.</td></tr>';
+    }
+  })();
+  </script>
+</body>
+</html>

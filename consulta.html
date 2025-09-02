@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+  <header style="background:#004080;color:#fff;padding:16px 24px">
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <h1 style="margin:0;font-size:1.2rem">Alamedas de Santa Ana</h1>
+    <nav style="display:flex;gap:10px;flex-wrap:wrap">
+      <a href="index.html" style="color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.15)">Inicio</a>
+      <a href="noticias.html" style="color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.15)">Noticias</a>
+      <a href="calendario.html" style="color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.15)">Calendario</a>
+      <a href="consulta.html" style="color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.15)">Consulta</a>
+    </nav>
+  </div>
+</header>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Consulta de cuota - Residencial</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Arial;padding:24px;max-width:600px;margin:auto}
+    h1{margin:0 0 12px;color:#006600}
+    label{font-weight:bold}
+    input,button{padding:8px;margin:6px 0;font-size:1em}
+    #resultado{margin-top:16px;padding:12px;border:1px solid #ccc;border-radius:6px}
+    .ok{color:green}
+    .pendiente{color:#b00}
+  </style>
+</head>
+<body>
+  <h1>Consulta de cuota</h1>
+  <p>Ingresa tu número de casa para verificar el estado de tu cuota:</p>
+
+  <label for="casa">Número de casa:</label><br>
+  <input type="number" id="casa" placeholder="Ej: 12">
+  <button onclick="consultar()">Consultar</button>
+
+  <div id="resultado" class="muted">Esperando consulta...</div>
+
+  <script src="lib/sqljs/sql-wasm.js"></script>
+  <script>
+  async function consultar() {
+    const numCasa = document.getElementById('casa').value.trim();
+    const out = document.getElementById('resultado');
+
+    if (!numCasa) {
+      out.innerHTML = '<span class="pendiente">Debes ingresar un número de casa.</span>';
+      return;
+    }
+
+    try {
+      const SQL = await initSqlJs({ locateFile: f => `lib/sqljs/${f}` });
+      const resp = await fetch('db/residencial.db');
+      if (!resp.ok) throw new Error('No se pudo abrir la base');
+      const db = new SQL.Database(new Uint8Array(await resp.arrayBuffer()));
+
+      // Buscar pago de cuota más reciente
+      const rs = db.exec(`
+        SELECT AnioCuota, MesCuota, FechaPago
+        FROM PagoDeCuotas
+        WHERE NumeroCasa = ${numCasa}
+        ORDER BY AnioCuota DESC, MesCuota DESC
+        LIMIT 1
+      `);
+
+      if (!rs.length) {
+        out.innerHTML = `<span class="pendiente">No hay registros de pago para la casa ${numCasa}.</span>`;
+        return;
+      }
+
+      const [anio, mes, fecha] = rs[0].values[0];
+      out.innerHTML = `
+        <span class="ok">Casa ${numCasa}: Cuota al día.</span><br>
+        Último pago: ${fecha} (Mes ${mes}, Año ${anio})
+      `;
+    } catch (err) {
+      console.error(err);
+      out.innerHTML = '<span class="pendiente">Error cargando la información.</span>';
+    }
+  }
+  </script>
+</body>
+</html>
